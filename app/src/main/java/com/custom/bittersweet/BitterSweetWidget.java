@@ -83,10 +83,24 @@ public class BitterSweetWidget extends AppWidgetProvider {
     private Intent buildIntentForIndex(Context context, int idx) {
         PackageManager pm = context.getPackageManager();
         switch (idx) {
-            case 0: {
-                Intent gm = firstLaunch(pm, "com.google.android.gm", "com.google.android.gm.lite");
-                if (gm != null) return gm;
-                return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL);
+case 0: {
+                Intent direct = firstLaunch(pm, "com.google.android.gm", "com.google.android.gm.lite");
+                if (direct != null) return direct;
+
+                Intent query = new Intent(Intent.ACTION_MAIN);
+                query.addCategory(Intent.CATEGORY_LAUNCHER);
+                for (android.content.pm.ResolveInfo ri : pm.queryIntentActivities(query, 0)) {
+                    String pkg = ri.activityInfo.packageName;
+                    String label = ri.loadLabel(pm).toString().toLowerCase(java.util.Locale.ROOT);
+                    if (label.contains("gmail") || pkg.equals("com.google.android.gm")) {
+                        Intent found = new Intent(Intent.ACTION_MAIN);
+                        found.addCategory(Intent.CATEGORY_LAUNCHER);
+                        found.setClassName(pkg, ri.activityInfo.name);
+                        return found;
+                    }
+                }
+                android.widget.Toast.makeText(context, "Gmail activity not found", android.widget.Toast.LENGTH_LONG).show();
+                return null;
             }
             case 1:
                 return firstLaunch(pm, "com.samsung.android.messaging", "com.google.android.apps.messaging");
