@@ -24,13 +24,13 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Slice sheet and build debug APK
+      - name: Slice sheet, add white outlines, and build debug APK
         run: |
           python3 -m pip install --quiet pillow
           python3 - << 'EOF'
           import os, shutil
           from collections import deque
-          from PIL import Image
+          from PIL import Image, ImageFilter
 
           src = "app/src/main/res/drawable/Duck-ai-image-2026-12-29-16-43.jpeg"
           tmp = "/tmp/sheet.jpg"
@@ -67,15 +67,35 @@ jobs:
                       if y + 1 < ch: q.append((x, y + 1))
               return crop
 
+          def add_white_outline(icon, radius=4):
+              pad = radius + 4
+              base = Image.new("RGBA", (icon.width + pad * 2, icon.height + pad * 2), (0, 0, 0, 0))
+              base.paste(icon, (pad, pad), icon)
+              alpha = base.split()[3].point(lambda v: 255 if v > 40 else 0)
+              grown = alpha.filter(ImageFilter.MaxFilter(radius * 2 + 1))
+              outline = Image.new("RGBA", base.size, (245, 248, 245, 255))
+              out = Image.new("RGBA", base.size, (0, 0, 0, 0))
+              out.paste(outline, (0, 0), grown)
+              out.alpha_composite(base)
+              return out
+
+          needs_outline = {
+              "bs_gmail.png",
+              "bs_messages.png",
+              "bs_whatsapp.png",
+              "bs_myfiles.png",
+              "bs_settings.png",
+          }
+
           slots = [
-              ("bs_gmail.png",    0.03, 0.11, 0.35, 0.42),
-              ("bs_messages.png", 0.32, 0.11, 0.64, 0.42),
-              ("bs_whatsapp.png", 0.61, 0.11, 0.94, 0.42),
-              ("bs_myfiles.png",  0.03, 0.40, 0.35, 0.68),
-              ("bs_phone.png",    0.32, 0.40, 0.64, 0.68),
-              ("bs_settings.png", 0.61, 0.40, 0.94, 0.68),
-              ("bs_camera.png",   0.17, 0.66, 0.47, 0.95),
-              ("bs_opera.png",    0.47, 0.66, 0.78, 0.95),
+              ("bs_gmail.png",    0.03,  0.11, 0.35, 0.39),
+              ("bs_messages.png", 0.32,  0.11, 0.63, 0.39),
+              ("bs_whatsapp.png", 0.635, 0.11, 0.94, 0.39),
+              ("bs_myfiles.png",  0.03,  0.40, 0.35, 0.68),
+              ("bs_phone.png",    0.32,  0.40, 0.64, 0.68),
+              ("bs_settings.png", 0.61,  0.40, 0.94, 0.68),
+              ("bs_camera.png",   0.17,  0.66, 0.47, 0.95),
+              ("bs_opera.png",    0.47,  0.66, 0.78, 0.95),
           ]
 
           out_dir = "app/src/main/res/drawable"
@@ -85,6 +105,8 @@ jobs:
               bbox = crop.getbbox()
               if bbox:
                   crop = crop.crop(bbox)
+              if name in needs_outline:
+                  crop = add_white_outline(crop, radius=4)
               cw, ch = crop.size
               side = max(cw, ch) + 12
               canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
