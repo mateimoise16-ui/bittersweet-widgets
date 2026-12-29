@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.widget.RemoteViews;
-import android.widget.Toast;
 
 public class BitterSweetWidget extends AppWidgetProvider {
 
@@ -46,16 +45,12 @@ public class BitterSweetWidget extends AppWidgetProvider {
 
         int idx = intent.getIntExtra(EXTRA_INDEX, -1);
         Intent launch = buildIntentForIndex(context, idx);
-        if (launch == null) {
-            Toast.makeText(context, "No intent for tile " + idx, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        try {
-            context.startActivity(launch);
-        } catch (Exception e) {
-            Toast.makeText(context, e.getClass().getSimpleName() + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            try {
+                context.startActivity(launch);
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -67,6 +62,19 @@ public class BitterSweetWidget extends AppWidgetProvider {
             for (int i = 0; i < VIEW_IDS.length; i++) {
                 rv.setImageViewResource(VIEW_IDS[i], DRAWABLE_IDS[i]);
 
+                if (i == 0) {
+                    Intent gm = buildIntentForIndex(context, 0);
+                    gm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                    PendingIntent gmPi = PendingIntent.getActivity(
+                        context,
+                        900 + widgetId,
+                        gm,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                    );
+                    rv.setOnClickPendingIntent(VIEW_IDS[0], gmPi);
+                    continue;
+                }
+
                 Intent click = new Intent(context, BitterSweetWidget.class);
                 click.setAction(ACTION_TILE);
                 click.setData(Uri.parse("bittersweet://tile/" + i));
@@ -74,7 +82,7 @@ public class BitterSweetWidget extends AppWidgetProvider {
 
                 PendingIntent pi = PendingIntent.getBroadcast(
                     context,
-                    200 + i,
+                    300 + i,
                     click,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                 );
@@ -91,7 +99,7 @@ public class BitterSweetWidget extends AppWidgetProvider {
             case 0: {
                 Intent gm = firstLaunch(pm, "com.google.android.gm", "com.google.android.gm.lite");
                 if (gm != null) return gm;
-                return new Intent(Intent.ACTION_VIEW, Uri.parse("mailto:"));
+                return Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL);
             }
             case 1:
                 return firstLaunch(pm, "com.samsung.android.messaging", "com.google.android.apps.messaging");
