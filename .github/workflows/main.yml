@@ -24,7 +24,7 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Slice sheet, add white outlines, and build debug APK
+      - name: Slice sheet, match contact bevel edge, and build debug APK
         run: |
           python3 -m pip install --quiet pillow
           python3 - << 'EOF'
@@ -67,15 +67,34 @@ jobs:
                       if y + 1 < ch: q.append((x, y + 1))
               return crop
 
-          def add_white_outline(icon, radius=4):
-              pad = radius + 4
+          def add_contact_bevel(icon, gap=2, ring=7):
+              pad = gap + ring + 4
               base = Image.new("RGBA", (icon.width + pad * 2, icon.height + pad * 2), (0, 0, 0, 0))
               base.paste(icon, (pad, pad), icon)
+              bw, bh = base.size
+
               alpha = base.split()[3].point(lambda v: 255 if v > 40 else 0)
-              grown = alpha.filter(ImageFilter.MaxFilter(radius * 2 + 1))
-              outline = Image.new("RGBA", base.size, (245, 248, 245, 255))
-              out = Image.new("RGBA", base.size, (0, 0, 0, 0))
-              out.paste(outline, (0, 0), grown)
+              inner_mask = alpha.filter(ImageFilter.MaxFilter(gap * 2 + 1))
+              outer_mask = alpha.filter(ImageFilter.MaxFilter((gap + ring) * 2 + 1))
+
+              # Vertical glossy white-to-silver gradient matching bs_phone.png's frame
+              grad = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+              gpx = grad.load()
+              for y in range(bh):
+                  t = y / max(1, bh - 1)
+                  if t < 0.5:
+                      k = t / 0.5
+                      v = int(252 - 34 * k)
+                  else:
+                      k = (t - 0.5) / 0.5
+                      v = int(218 + 20 * k)
+                  for x in range(bw):
+                      gpx[x, y] = (v, min(255, v + 2), v, 255)
+
+              out = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+              out.paste(grad, (0, 0), outer_mask)
+              dark_seam = Image.new("RGBA", (bw, bh), (20, 26, 20, 255))
+              out.paste(dark_seam, (0, 0), inner_mask)
               out.alpha_composite(base)
               return out
 
@@ -89,7 +108,7 @@ jobs:
 
           slots = [
               ("bs_gmail.png",    0.03,  0.11, 0.35, 0.39),
-              ("bs_messages.png", 0.355,  0.11, 0.63, 0.39),
+              ("bs_messages.png", 0.355, 0.11, 0.63, 0.39),
               ("bs_whatsapp.png", 0.635, 0.11, 0.94, 0.39),
               ("bs_myfiles.png",  0.03,  0.40, 0.35, 0.68),
               ("bs_phone.png",    0.32,  0.40, 0.64, 0.68),
@@ -106,7 +125,7 @@ jobs:
               if bbox:
                   crop = crop.crop(bbox)
               if name in needs_outline:
-                  crop = add_white_outline(crop, radius=4)
+                  crop = add_contact_bevel(crop, gap=2, ring=7)
               cw, ch = crop.size
               side = max(cw, ch) + 12
               canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
