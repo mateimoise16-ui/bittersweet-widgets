@@ -81,8 +81,23 @@ public class BitterSweetWidget extends AppWidgetProvider {
     private Intent buildIntentForIndex(Context context, int idx) {
         PackageManager pm = context.getPackageManager();
         switch (idx) {
-            case 0:
-                return firstLaunch(pm, "com.google.android.gm");
+            case 0: {
+                Intent direct = firstLaunch(pm, "com.google.android.gm");
+                if (direct != null) return direct;
+
+                Intent explicit = new Intent(Intent.ACTION_MAIN);
+                explicit.addCategory(Intent.CATEGORY_LAUNCHER);
+                explicit.setClassName(
+                    "com.google.android.gm",
+                    "com.google.android.gm.ConversationListActivityGmail"
+                );
+                if (explicit.resolveActivity(pm) != null) return explicit;
+
+                return Intent.makeMainSelectorActivity(
+                    Intent.ACTION_MAIN,
+                    Intent.CATEGORY_APP_EMAIL
+                );
+            }
             case 1:
                 return firstLaunch(pm, "com.samsung.android.messaging", "com.google.android.apps.messaging");
             case 2:
