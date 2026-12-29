@@ -44,10 +44,8 @@ public class BitterSweetWidget extends AppWidgetProvider {
             RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_bittersweet);
 
             for (int i = 0; i < VIEW_IDS.length; i++) {
-                Bitmap clean = decodeWithoutBlackBox(context, DRAWABLE_IDS[i]);
-                if (clean != null) {
-                    rv.setImageViewBitmap(VIEW_IDS[i], clean);
-                }
+               rv.setImageViewResource(VIEW_IDS[i], DRAWABLE_IDS[i]);
+                
 
                 Intent launch = intents[i];
                 if (launch != null) {
