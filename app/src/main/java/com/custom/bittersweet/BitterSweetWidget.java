@@ -61,13 +61,13 @@ public class BitterSweetWidget extends AppWidgetProvider {
             for (int i = 0; i < VIEW_IDS.length; i++) {
                 rv.setImageViewResource(VIEW_IDS[i], DRAWABLE_IDS[i]);
 
-                Intent click = new Intent(context, BitterSweetWidget.class);
+                Intent click = new Intent(context, BitterSweetWidget.class); 
                 click.setAction(ACTION_TILE);
-                click.putExtra(EXTRA_INDEX, i);
+                click.setData(android.net.Uri.parse("bittersweet://tile/" + i)) ; click.putExtra(EXTRA_INDEX, i) ;
 
                 PendingIntent pi = PendingIntent.getBroadcast(
                     context,
-                    i,
+                    100 + i,
                     click,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                 );
