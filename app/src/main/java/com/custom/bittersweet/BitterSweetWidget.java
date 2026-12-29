@@ -17,8 +17,8 @@ public class BitterSweetWidget extends AppWidgetProvider {
     private static final String EXTRA_INDEX = "tile_index";
 
     private static final int[] VIEW_IDS = {
-        R.id.tile_messages,
         R.id.tile_gmail,
+        R.id.tile_messages,
         R.id.tile_whatsapp,
         R.id.tile_myfiles,
         R.id.tile_phone,
@@ -61,19 +61,6 @@ public class BitterSweetWidget extends AppWidgetProvider {
 
             for (int i = 0; i < VIEW_IDS.length; i++) {
                 rv.setImageViewResource(VIEW_IDS[i], DRAWABLE_IDS[i]);
-
-                if (i == 0) {
-                    Intent gm = buildIntentForIndex(context, 0);
-                    gm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                    PendingIntent gmPi = PendingIntent.getActivity(
-                        context,
-                        900 + widgetId,
-                        gm,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                    );
-                    rv.setOnClickPendingIntent(VIEW_IDS[0], gmPi);
-                    continue;
-                }
 
                 Intent click = new Intent(context, BitterSweetWidget.class);
                 click.setAction(ACTION_TILE);
