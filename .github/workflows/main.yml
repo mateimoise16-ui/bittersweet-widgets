@@ -89,7 +89,7 @@ jobs:
 
           slots = [
               ("bs_gmail.png",    0.03,  0.11, 0.35, 0.39),
-              ("bs_messages.png", 0.32,  0.11, 0.63, 0.39),
+              ("bs_messages.png", 0.355,  0.11, 0.63, 0.39),
               ("bs_whatsapp.png", 0.635, 0.11, 0.94, 0.39),
               ("bs_myfiles.png",  0.03,  0.40, 0.35, 0.68),
               ("bs_phone.png",    0.32,  0.40, 0.64, 0.68),
