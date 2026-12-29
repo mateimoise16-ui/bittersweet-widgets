@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://android.com"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:weightSum="3">
+
+        <ImageButton
+            android:id="@+id/tile_gmail"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Gmail"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_gmail" />
+
+        <ImageButton
+            android:id="@+id/tile_messages"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Messages"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_messages" />
+
+        <ImageButton
+            android:id="@+id/tile_whatsapp"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="WhatsApp"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_whatsapp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:weightSum="3">
+
+        <ImageButton
+            android:id="@+id/tile_myfiles"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="My Files"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_myfiles" />
+
+        <ImageButton
+            android:id="@+id/tile_phone"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Phone"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_phone" />
+
+        <ImageButton
+            android:id="@+id/tile_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Settings"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_settings" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:weightSum="3">
+
+        <ImageButton
+            android:id="@+id/tile_camera"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Camera"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_camera" />
+
+        <ImageButton
+            android:id="@+id/tile_opera"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Opera"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/bs_opera" />
+
+        <ImageButton
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:contentDescription="Empty" />
+    </LinearLayout>
+</LinearLayout>
