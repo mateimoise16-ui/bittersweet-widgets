@@ -24,8 +24,70 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Fix XML namespace and build debug APK
+      - name: Slice sheet and build debug APK
         run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'EOF'
+          import os, shutil
+          from collections import deque
+          from PIL import Image
+
+          src = "app/src/main/res/drawable/Duck-ai-image-2026-12-29-16-43.jpeg"
+          tmp = "/tmp/sheet.jpg"
+          shutil.move(src, tmp)
+
+          im = Image.open(tmp).convert("RGBA")
+          W, H = im.size
+          px = im.load()
+
+          seen = bytearray(W * H)
+          q = deque()
+          for x in range(W):
+              q.append((x, 0))
+              q.append((x, H - 1))
+          for y in range(H):
+              q.append((0, y))
+              q.append((W - 1, y))
+
+          while q:
+              x, y = q.popleft()
+              idx = y * W + x
+              if seen[idx]:
+                  continue
+              seen[idx] = 1
+              r, g, b, a = px[x, y]
+              sat = max(r, g, b) - min(r, g, b)
+              lum = (r + g + b) / 3.0
+              if a == 0 or (sat < 16 and 190 <= lum <= 250):
+                  px[x, y] = (0, 0, 0, 0)
+                  if x > 0: q.append((x - 1, y))
+                  if x + 1 < W: q.append((x + 1, y))
+                  if y > 0: q.append((x, y - 1))
+                  if y + 1 < H: q.append((x, y + 1))
+
+          slots = [
+              ("bs_gmail.png",    0.04, 0.14, 0.34, 0.42),
+              ("bs_messages.png", 0.33, 0.14, 0.62, 0.42),
+              ("bs_whatsapp.png", 0.61, 0.14, 0.92, 0.42),
+              ("bs_myfiles.png",  0.04, 0.41, 0.34, 0.68),
+              ("bs_phone.png",    0.33, 0.41, 0.62, 0.68),
+              ("bs_settings.png", 0.61, 0.41, 0.92, 0.68),
+              ("bs_camera.png",   0.18, 0.67, 0.46, 0.95),
+              ("bs_opera.png",    0.47, 0.67, 0.77, 0.95),
+          ]
+
+          out_dir = "app/src/main/res/drawable"
+          for name, x0, y0, x1, y1 in slots:
+              crop = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
+              bbox = crop.getbbox()
+              if bbox:
+                  crop = crop.crop(bbox)
+              cw, ch = crop.size
+              side = max(cw, ch) + 12
+              canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+              canvas.paste(crop, ((side - cw) // 2, (side - ch) // 2))
+              canvas.save(os.path.join(out_dir, name))
+          EOF
           NS="ht""tp://schemas"".android"".com/apk/res/android"
           find app/src/main -name "*.xml" -exec sed -i "s|xmlns:android=\"[^\"]*\"|xmlns:android=\"$NS\"|g" {} +
           gradle assembleDebug --no-daemon
