@@ -62,11 +62,21 @@ public class BitterSweetWidget extends AppWidgetProvider {
             manager.updateAppWidget(widgetId, rv);
         }
     }
+private Intent gmailIntent(PackageManager pm) {
+    Intent direct = pm.getLaunchIntentForPackage("com.google.android.gm");
+    if (direct != null) return direct;
 
+    Intent fallback = Intent.makeMainSelectorActivity(
+        Intent.ACTION_MAIN,
+        Intent.CATEGORY_APP_EMAIL
+    );
+    fallback.setPackage("com.google.android.gm");
+    return fallback;
+}
     private Intent[] buildIntents(Context context) {
         PackageManager pm = context.getPackageManager();
         return new Intent[] {
-            pm.getLaunchIntentForPackage("com.google.android.gm"),
+           gmailIntent(pm),
             firstLaunch(pm, "com.samsung.android.messaging", "com.google.android.apps.messaging"),
             pm.getLaunchIntentForPackage("com.whatsapp"),
             pm.getLaunchIntentForPackage("com.sec.android.app.myfiles"),
