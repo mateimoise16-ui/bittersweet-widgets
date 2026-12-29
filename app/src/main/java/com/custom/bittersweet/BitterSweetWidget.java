@@ -17,8 +17,8 @@ public class BitterSweetWidget extends AppWidgetProvider {
     private static final String EXTRA_INDEX = "tile_index";
 
     private static final int[] VIEW_IDS = {
-        R.id.tile_gmail,
         R.id.tile_messages,
+        R.id.tile_gmail,
         R.id.tile_whatsapp,
         R.id.tile_myfiles,
         R.id.tile_phone,
