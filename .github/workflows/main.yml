@@ -92,6 +92,7 @@ jobs:
                       gpx[x, y] = (v, min(255, v + 2), v, 255)
 
               out = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+          outer_mask = outer_mask.filter(ImageFilter.MinFilter(5))
               out.paste(grad, (0, 0), outer_mask)
               dark_seam = Image.new("RGBA", (bw, bh), (20, 26, 20, 255))
               out.paste(dark_seam, (0, 0), inner_mask)
