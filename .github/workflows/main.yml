@@ -126,9 +126,10 @@ jobs:
               crop = clear_outer_checker(crop)
               bbox = crop.getbbox()
               if bbox:
-                  crop = crop.crop(bbox)
+              crop = crop.crop(bbox)
               if name in needs_outline:
-                  crop = add_contact_bevel(crop, gap=2, ring=7)
+              crop=add_contact_bevel(crop, gap=1 ,ring=2)
+              
               cw, ch = crop.size
               side = max(cw, ch) + 12
               canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
