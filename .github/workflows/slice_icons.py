@@ -46,32 +46,32 @@ im = Image.open(tmp).convert("RGBA")
 W, H = im.size
 
 def clear_outer_checker(crop):
-cw, ch = crop.size
-px = crop.load()
-seen = bytearray(cw * ch)
-q = deque()
-for x in range(cw):
-    q.append((x, 0))
-    q.append((x, ch - 1))
-for y in range(ch):
-    q.append((0, y))
-    q.append((cw - 1, y))
-while q:
-    x, y = q.popleft()
-    idx = y * cw + x
-    if seen[idx]:
-        continue
-    seen[idx] = 1
-    r, g, b, a = px[x, y]
-    sat = max(r, g, b) - min(r, g, b)
-    lum = (r + g + b) / 3.0
-    if a == 0 or (sat < 26 and lum >= 165):
-        px[x, y] = (0, 0, 0, 0)
-        if x > 0: q.append((x - 1, y))
-        if x + 1 < cw: q.append((x + 1, y))
-        if y > 0: q.append((x, y - 1))
-        if y + 1 < ch: q.append((x, y + 1))
-return crop
+    cw, ch = crop.size
+    px = crop.load()
+    seen = bytearray(cw * ch)
+    q = deque()
+    for x in range(cw):
+        q.append((x, 0))
+        q.append((x, ch - 1))
+    for y in range(ch):
+        q.append((0, y))
+        q.append((cw - 1, y))
+    while q:
+        x, y = q.popleft()
+        idx = y * cw + x
+        if seen[idx]:
+            continue
+        seen[idx] = 1
+        r, g, b, a = px[x, y]
+        sat = max(r, g, b) - min(r, g, b)
+        lum = (r + g + b) / 3.0
+        if a == 0 or (sat < 26 and lum >= 165):
+            px[x, y] = (0, 0, 0, 0)
+            if x > 0: q.append((x - 1, y))
+            if x + 1 < cw: q.append((x + 1, y))
+            if y > 0: q.append((x, y - 1))
+            if y + 1 < ch: q.append((x, y + 1))
+    return crop
 
 def add_contact_bevel(icon, gap=2, ring=7):
 pad = gap + ring + 4
