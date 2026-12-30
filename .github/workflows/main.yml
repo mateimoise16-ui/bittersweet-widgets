@@ -72,8 +72,10 @@ jobs:
               base = Image.new("RGBA", (icon.width + pad * 2, icon.height + pad * 2), (0, 0, 0, 0))
               base.paste(icon, (pad, pad), icon)
               bw, bh = base.size
-
-              alpha = base.split()[3].point(lambda v: 255 if v > 40 else 0)
+              alpha = base.split()[3].point(lambda v: 255 if v > 210 else 0)
+              alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
+              base.putalpha(base.split()[3].point(lambda v: 0 if v <= 210 else v).filter(ImageFilter.MinFilter(3)))
+              
               inner_mask = alpha.filter(ImageFilter.MaxFilter(gap * 2 + 1))
               outer_mask = alpha.filter(ImageFilter.MaxFilter((gap + ring) * 2 + 1))
 
@@ -92,7 +94,7 @@ jobs:
                       gpx[x, y] = (v, min(255, v + 2), v, 255)
 
               out = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
-              outer_mask = outer_mask.filter(ImageFilter.MinFilter(5))
+              
               out.paste(grad, (0, 0), outer_mask)
               dark_seam = Image.new("RGBA", (bw, bh), (20, 26, 20, 255))
               out.paste(dark_seam, (0, 0), inner_mask)
